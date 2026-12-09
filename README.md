@@ -28,7 +28,7 @@ other systems on identical clips.
 - **Against six other systems:** statistically tied with Bodhan Indic-Transcribe, clearly ahead of Shruti, and
   2–5 WER behind IndicConformer and SraVaani, whose lead is largest on conversational speech.
 - **Tokenizer finding:** Whisper spends about 3 tokens on every Ol Chiki character. A reversible Latin proxy cuts
-  that 5.7 times, and in a controlled experiment (E8) the proxy model reaches a lower best dev WER (32.9 % vs 33.6 %) while training about 18 % faster per step.
+  that 5.7 times, and in a controlled experiment (E8) the proxy model is significantly better on unseen speakers (test WER 31.8 % vs 32.4 %) while training about 18 % faster per step.
 
 ## Project status
 
@@ -38,9 +38,9 @@ other systems on identical clips.
 | Whisper small (v2, v3) and large-v3 fine-tuning | ✅ done |
 | 7-system benchmark with speaker-bootstrap intervals | ✅ done (Dec 2026) |
 | Error analysis and clip-level comparison with other systems | ✅ done |
-| E8: Latin-proxy labels vs native Ol Chiki | ✅ training done: best dev WER 32.9 (proxy) vs 33.6 (native); 🔄 test comparison running |
-| E9: freezing the lowest encoder layers | 🔄 running |
-| Beam search + n-gram LM rescoring | 🔄 running |
+| E8: Latin-proxy labels vs native Ol Chiki | ✅ proxy better on unseen speakers: test WER 31.8 vs 32.4 (paired Δ −0.55, 95 % CI [−0.94, −0.13]) |
+| E9: freezing the lowest encoder layers | ✅ no effect: test Δ −0.03 [−0.21, +0.14] vs full fine-tuning |
+| Beam search + n-gram LM rescoring | ✅ no gain: tuning on dev set the LM weight to 0 (test 26.6 → 26.6 on 2,000 clips) |
 | Character-level CTC model (w2v-BERT 2.0) | ⏳ planned |
 | Large-v3 v2: proxy labels, recovered long clips, more conversational data | ⏳ planned |
 | Field test set recorded by native speakers, unseen by every system | ⏳ in preparation |
@@ -148,7 +148,14 @@ it needs 5.1x fewer tokens (352 → 69); on 20,000 real training transcripts, **
 Models are trained on proxy text and their outputs are mapped back, so all scoring stays on Ol Chiki.
 E8a (native labels) and E8b (proxy labels) use the same source data, seed and recipe; only the label script differs. The 15,176 long clips were already removed when the manifest was built, so both runs train on almost the same clips (E8a drops 484 more at the 440-token limit, E8b none). In training, the proxy cut label tokens 5.0x on 2,000 clips (349,771 → 69,740) and made each step about 18 % faster. Recovering the long clips (filtering the manifest by proxy length) is a separate experiment.
 
-**E8 result (dev set, Whisper small, training finished):** the proxy run was ahead at 4 of 5 checkpoints and reached a best dev WER of **32.9 %** (step 5,000) against **33.6 %** for native labels (best at the final step, 5,856), with each training step about 18 % faster. The native run was still improving at the end, so part of the 0.7-point gap may be speed rather than a better final model. The paired test comparison is running; one seed, so treat this as promising, not proven.
+**E8 result (dev set, Whisper small, training finished):** the proxy run was ahead at 4 of 5 checkpoints and reached a best dev WER of **32.9 %** (step 5,000) against **33.6 %** for native labels (best at the final step, 5,856), with each training step about 18 % faster. The native run was still improving at the end, so part of the 0.7-point gap may be speed rather than a better final model. 
+
+**E8 test result (6,460 clips, 30 unseen speakers):** proxy **31.8 %** WER vs native **32.4 %**; the paired difference is −0.55 points with a 95 % interval of [−0.94, −0.13], so the gain is small but real on new speakers. On `valid_seen` (speakers seen in training) the two are tied (−0.02, [−0.68, +0.62]). One seed; a second seed and a longer native run would make this firmer.
+
+**E9 (freeze the 2 lowest encoder layers, otherwise the E8a recipe):** no measurable effect: test 32.3 % vs 32.4 % (Δ −0.03, [−0.21, +0.14]), `valid_seen` +0.27 [−0.05, +0.56]. Full fine-tuning is not overfitting in a way that freezing fixes. Full table: [`results/benchmark/benchmark_e8_e9.md`](results/benchmark/benchmark_e8_e9.md).
+
+**LM rescoring (large-v3, 8-best, Kneser-Ney word trigram on 187,817 sentences):** no improvement. Tuning the LM weight on 2,000 dev clips picked weight 0, so the rescored output equals the beam top-1 (dev 28.8 %, test 26.6 % on 2,000 clips; also 26.7 % on test sentences absent from the LM text). Whisper's 8-best lists differ very little and its decoder is already a strong language model, so a small word trigram adds nothing. LM fusion is more promising with a CTC model, which has no internal language model.
+
 
 ![E8 dev WER during training: native Ol Chiki vs Latin proxy](docs/figures/e8_dev_curve.png)
 `python -m sohrai_asr.tokenizer_study --manifest inputs/manifest_v1.parquet` measures this on the full corpus.

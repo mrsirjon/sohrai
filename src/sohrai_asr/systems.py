@@ -78,20 +78,38 @@ class Whisper(System):
             print(f"{self.name}: proxy-script model, outputs are mapped back to Ol Chiki")
 
     def _generate(self, waves, nbest=1):
+        import os
+
         import torch
 
         order = np.argsort([len(w) for w in waves])
         out = [None] * len(waves)
-        bs = max(1, self.batch // max(nbest, self.beams))
-        for s in range(0, len(order), bs):
+        beams = max(nbest, self.beams)
+        if beams > 1:
+            # Beam search keeps `beams` copies of the decoder and cross-attention caches per clip and
+            # copies them on every reorder; on a 24 GB GPU large-v3 fits about 1 clip x 8 beams.
+            bs = int(os.environ.get("WHISPER_BEAM_CLIPS", 1))
+        else:
+            bs = self.batch
+        s = 0
+        while s < len(order):
             idx = order[s:s + bs]
             f = self.proc.feature_extractor([waves[i] for i in idx], sampling_rate=SR, return_tensors="pt",
                                             return_attention_mask=True)
-            with torch.inference_mode():
-                g = self.model.generate(
-                    f.input_features.cuda().half(), attention_mask=f.attention_mask.cuda(),
-                    num_beams=max(self.beams, nbest), num_return_sequences=nbest, max_new_tokens=444,
-                    return_dict_in_generate=True, output_scores=nbest > 1)
+            try:
+                with torch.inference_mode():
+                    g = self.model.generate(
+                        f.input_features.cuda().half(), attention_mask=f.attention_mask.cuda(),
+                        num_beams=beams, num_return_sequences=nbest, max_new_tokens=444,
+                        return_dict_in_generate=True, output_scores=nbest > 1)
+            except torch.OutOfMemoryError:
+                torch.cuda.empty_cache()
+                if bs == 1:
+                    raise
+                bs = max(1, bs // 2)
+                print(f"{self.name}: CUDA OOM, retrying with {bs} clip(s) per batch")
+                continue
+            s += len(idx)
             texts = self.proc.tokenizer.batch_decode(g.sequences, skip_special_tokens=True)
             if self.proxy:
                 texts = [from_proxy(t) for t in texts]

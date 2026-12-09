@@ -1,0 +1,5 @@
+{"name": "large-v3", "order": 3, "lm_sentences": 187817, "alpha": 0.0, "beta": -1.0,
+ "dev_wer_top1": 28.774888732724293, "dev_wer_rescored": 28.774888732724293,
+ "test_sentences_also_in_lm_text": 0.14962216624685137,
+ "test": {"WER_a": 26.573725624358534, "WER_b": 26.573725624358534, "diff_b_minus_a": 0.0, "speakers": 30},
+ "test_unseen_sentences": {"WER_a": 26.684130102597685, "WER_b": 26.684130102597685, "diff_b_minus_a": 0.0, "speakers": 30}}
