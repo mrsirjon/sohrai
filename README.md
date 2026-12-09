@@ -28,7 +28,7 @@ other systems on identical clips.
 - **Against six other systems:** statistically tied with Bodhan Indic-Transcribe, clearly ahead of Shruti, and
   2–5 WER behind IndicConformer and SraVaani, whose lead is largest on conversational speech.
 - **Tokenizer finding:** Whisper spends about 3 tokens on every Ol Chiki character. A reversible Latin proxy cuts
-  that 5.7 times, and in a controlled experiment (E8) the proxy model is ahead on the dev set at 4 of 5 checkpoints.
+  that 5.7 times, and in a controlled experiment (E8) the proxy model reaches a lower best dev WER (32.9 % vs 33.6 %) while training about 18 % faster per step.
 
 ## Project status
 
@@ -38,7 +38,7 @@ other systems on identical clips.
 | Whisper small (v2, v3) and large-v3 fine-tuning | ✅ done |
 | 7-system benchmark with speaker-bootstrap intervals | ✅ done (Dec 2026) |
 | Error analysis and clip-level comparison with other systems | ✅ done |
-| E8: Latin-proxy labels vs native Ol Chiki | 🔄 training done, final test comparison running |
+| E8: Latin-proxy labels vs native Ol Chiki | ✅ training done: best dev WER 32.9 (proxy) vs 33.6 (native); 🔄 test comparison running |
 | E9: freezing the lowest encoder layers | 🔄 running |
 | Beam search + n-gram LM rescoring | 🔄 running |
 | Character-level CTC model (w2v-BERT 2.0) | ⏳ planned |
@@ -148,7 +148,7 @@ it needs 5.1x fewer tokens (352 → 69); on 20,000 real training transcripts, **
 Models are trained on proxy text and their outputs are mapped back, so all scoring stays on Ol Chiki.
 E8a (native labels) and E8b (proxy labels) use the same source data, seed and recipe; only the label script differs. The 15,176 long clips were already removed when the manifest was built, so both runs train on almost the same clips (E8a drops 484 more at the 440-token limit, E8b none). In training, the proxy cut label tokens 5.0x on 2,000 clips (349,771 → 69,740) and made each step about 18 % faster. Recovering the long clips (filtering the manifest by proxy length) is a separate experiment.
 
-**Early E8 result (dev set, Whisper small):** the proxy run is ahead at 4 of 5 checkpoints; at step 5,000 it scores 32.9 % WER against 34.1 % for native labels, and each training step is about 18 % faster. The paired test comparison is running; one seed, so treat this as promising, not proven.
+**E8 result (dev set, Whisper small, training finished):** the proxy run was ahead at 4 of 5 checkpoints and reached a best dev WER of **32.9 %** (step 5,000) against **33.6 %** for native labels (best at the final step, 5,856), with each training step about 18 % faster. The native run was still improving at the end, so part of the 0.7-point gap may be speed rather than a better final model. The paired test comparison is running; one seed, so treat this as promising, not proven.
 
 ![E8 dev WER during training: native Ol Chiki vs Latin proxy](docs/figures/e8_dev_curve.png)
 `python -m sohrai_asr.tokenizer_study --manifest inputs/manifest_v1.parquet` measures this on the full corpus.
