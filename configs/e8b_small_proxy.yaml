@@ -1,0 +1,15 @@
+# E8b: Whisper small trained on the reversible Latin proxy of Ol Chiki (src/sohrai_asr/proxy.py).
+# Whisper's BPE has no Ol Chiki merges (3 tokens per character); the proxy needs ~5x fewer tokens.
+# Question: does a shorter target sequence improve accuracy and decoding speed? Compare with E8a.
+experiment: "E8b whisper-small, IndicVoices only, Latin-proxy labels"
+base_model: openai/whisper-small
+proxy_script: true
+learning_rate: 1.0e-5
+warmup_steps: 500
+epochs: 2
+per_device_batch: 16
+grad_accum: 4
+max_label_tokens: 440          # same limit as E8a; in the Dec 2026 run E8a dropped 484 clips, E8b none
+price_per_hour: 0.45
+work_dir: runs/e8b
+push_to_hub_repo: mrsirjon/sohrai-whisper-small-sat-e8b-proxy    # new private repo <- CHANGE if needed

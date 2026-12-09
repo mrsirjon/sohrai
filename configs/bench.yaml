@@ -1,0 +1,19 @@
+# Benchmark: every Santali ASR system on the same clips, same scorer (python -m sohrai_asr.bench).
+# Whisper repos are the ones your notebooks pushed to (private is fine: HF_TOKEN must reach them).
+experiment: "Santali ASR benchmark"
+base_model: openai/whisper-small      # unused by the benchmark, required by Config
+work_dir: runs/sohrai
+audio_dir: audio                      # shared with training; shards are reused, never duplicated
+price_per_hour: 0.45                  # your Vast.ai $/h; used by the budget guard
+budget_usd: 6.0                       # the benchmark stops (resumably) if it would spend more than this
+anchor: large-v3                      # every other system is paired against this one
+sets: [test, valid_seen]              # add rasa_test (downloads Rasa, ~15 min) or field (after building it)
+systems:
+  - whisper:large-v3=mrsirjon/sohrai-whisper-large-v3-sat-v1  # E6
+  - whisper:small-v3=mrsirjon/sohrai-whisper-small-sat-v3     # E7
+  - whisper:small-v2=mrsirjon/sohrai-whisper-small-sat-v2     # E5
+  - indicconformer        # AI4Bharat IndicConformer 600M, RNNT decoding (gated: accept terms first)
+  - sravaani              # IISc ARTPARK SraVaani-1.0 (gated)
+  # - bodhan   # output broken in our environment (mixed scripts, repeated tokens); needs its pinned dependencies
+  # - mms                 # Meta MMS-1B-all: ~100 % WER in the smoke test, left out of the full run
+  # - shruti   # its cactus-needle install URL returns 404

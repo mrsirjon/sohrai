@@ -1,0 +1,13 @@
+# E8a: control run for E8b. Whisper small on IndicVoices only, Ol Chiki labels as written.
+# Same data, steps and seed as E8b: the only difference between the two runs is the label script.
+experiment: "E8a whisper-small, IndicVoices only, native Ol Chiki labels"
+base_model: openai/whisper-small
+learning_rate: 1.0e-5
+warmup_steps: 500
+epochs: 2
+per_device_batch: 16
+grad_accum: 4
+max_label_tokens: 440
+price_per_hour: 0.45
+work_dir: runs/e8a
+push_to_hub_repo: mrsirjon/sohrai-whisper-small-sat-e8a-native   # new private repo <- CHANGE if needed

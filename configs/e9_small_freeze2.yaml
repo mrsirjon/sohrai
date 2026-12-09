@@ -1,0 +1,16 @@
+# E9: same recipe as E8a (Whisper small, IndicVoices only, native Ol Chiki labels, 2 epochs, same seed),
+# but the convolutional front end and the lowest 2 of 12 encoder layers stay frozen.
+# Motivation: freezing the bottom 10-20 % of whisper-small's layers has been reported to improve WER by
+# 4-6 % relative on FLEURS for low-resource languages. Compare with E8a on identical clips.
+experiment: "E9 whisper-small, IndicVoices only, bottom 2 encoder layers frozen"
+base_model: openai/whisper-small
+freeze_encoder_layers: 2
+learning_rate: 1.0e-5
+warmup_steps: 500
+epochs: 2
+per_device_batch: 16
+grad_accum: 4
+max_label_tokens: 440
+price_per_hour: 0.476
+work_dir: runs/e9
+push_to_hub_repo: mrsirjon/sohrai-whisper-small-sat-e9-freeze2
