@@ -306,7 +306,7 @@ data from AI4Bharat under their terms. This repo contains no audio or transcript
   author = {Murmu, Sirjon},
   title  = {Santali Speech Recognition with Whisper: Fine-tuning, Benchmark and Tokenization Study},
   year   = {2026},
-  url    = {https://github.com/mrsirjon/Project-Sohrai}
+  url    = {https://github.com/mrsirjon/sohrai}
 }
 ```
 
