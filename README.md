@@ -32,6 +32,8 @@ other systems on identical clips.
 
 ## Project status
 
+> **Update, Dec 2026:** the large-model, CTC and conversational-speech experiments are complete. Their results will be released with the paper, which is in preparation.
+
 | Stage | Status |
 |---|---|
 | Data pipeline, frozen splits, leakage checks | ✅ done |
@@ -41,8 +43,9 @@ other systems on identical clips.
 | E8: Latin-proxy labels vs native Ol Chiki | ✅ proxy better on unseen speakers: test WER 31.8 vs 32.4 (paired Δ −0.55, 95 % CI [−0.94, −0.13]) |
 | E9: freezing the lowest encoder layers | ✅ no effect: test Δ −0.03 [−0.21, +0.14] vs full fine-tuning |
 | Beam search + n-gram LM rescoring | ✅ no gain: tuning on dev set the LM weight to 0 (test 26.6 → 26.6 on 2,000 clips) |
-| Character-level CTC model (w2v-BERT 2.0) | ⏳ planned |
-| Large-v3 v2: proxy labels, recovered long clips, more conversational data | ⏳ planned |
+| Character-level CTC model (w2v-BERT 2.0) | ✅ done, results with the paper |
+| Large-v3 with proxy labels | ✅ done, results with the paper |
+| Conversational-speech evaluation (out-of-domain benchmark) | ✅ done, results with the paper |
 | Field test set recorded by native speakers, unseen by every system | ⏳ in preparation |
 | Paper | ⏳ in preparation (2027) |
 
